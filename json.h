@@ -74,30 +74,7 @@ void print_json(const Error& error) {
 void print_decimal(const char* const key,
                    const Decimal& val,
                    const FieldPos pos = FieldPos::Default) {
-    if (val.exponent >= 0) {
-        auto value = std::to_string(val.mantissa);
-        value.append(val.exponent, '0');
-        print_str(key, value.data(), pos);
-        return;
-    }
-    auto buffer = std::array<char, 64>{};
-    const auto sign = (val.mantissa < 0) ? "-" : "";
-    const auto mantissa = (val.mantissa < 0) ? -val.mantissa : val.mantissa;
-    const auto exponent = -val.exponent;
-    using mantissa_type = decltype(mantissa);
-    auto divisor = mantissa_type{1};
-    using exponent_type = decltype(exponent);
-    for (auto i = exponent_type{0}; i < exponent; ++i) {
-        divisor *= 10;
-    }
-    const auto whole_part = mantissa / divisor;
-    const auto frac_part = mantissa % divisor;
-    if (std::snprintf(buffer.data(), buffer.size(), "%s%" PRIi64 ".%0*" PRIi64, sign, whole_part,
-                      exponent, frac_part) < 0) {
-        fprintf(stderr, "Unexpected error printing decimal\n");
-        exit(1);
-    }
-    print_str(key, buffer.data(), pos);
+    print_str(key, to_string(val).c_str(), pos);
 }
 
 void print_json(const char* const key,

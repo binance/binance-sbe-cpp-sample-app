@@ -20,6 +20,7 @@
 #include "spot_sbe/NewOrderResultResponse.h"
 #include "spot_sbe/OrderResponse.h"
 #include "spot_sbe/WebSocketResponse.h"
+#include "stream.h"
 #include "web_socket_metadata.h"
 
 using spot_sbe::AccountResponse;
@@ -454,7 +455,16 @@ WebSocketMetadata decode_websocket_response(const std::span<char> payload,
     return WebSocketMetadata{status, std::move(limits), std::move(id), std::move(result)};
 }
 
-int main() {
+int main(int argc, char** argv) {
+    // `--stream`: decode SBE market data stream events (see `stream.h`).
+    if (argc == 2 && std::string{argv[1]} == "--stream") {
+        return market_stream::run();
+    }
+    if (argc != 1) {
+        fprintf(stderr, "Usage: %s [--stream]\n", argv[0]);
+        return 2;
+    }
+
     auto storage = read_payload(STDIN_FILENO);
     auto payload = std::span<char>{storage};
     MessageHeader message_header{payload.data(), payload.size()};
